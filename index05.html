@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>零界演化 | SingularityX Evolution</title>
+    <style>
+        :root{
+            /* 霓虹冷色系 */
+            --bg-grad: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            --hero-grad: radial-gradient(1200px 600px at 50% 20%, rgba(69,88,255,0.25) 0%, rgba(155,81,224,0.18) 35%, rgba(0,212,255,0.10) 55%, rgba(0,0,0,0) 70%),
+                          linear-gradient(180deg, rgba(22,18,58,0.85) 0%, rgba(15,12,41,0.85) 100%);
+            --card-grad-dark: linear-gradient(160deg, #0b0a1a 0%, #151236 55%, #101023 100%);
+            --card-grad-light: linear-gradient(160deg, #0f1a2b 0%, #0c2438 55%, #0a1a30 100%);
+            --culture-grad: linear-gradient(140deg, #0d0b22 0%, #1b1850 50%, #0f1433 100%);
+            --jobs-grad: linear-gradient(180deg, #0c1124 0%, #0b0f1f 100%);
+            --contact-grad: linear-gradient(180deg, #0a0920 0%, #0b0b2d 100%);
+            --text-primary: #e8ebff;
+            --text-secondary: #b9c0ff;
+            --muted: #90a0d0;
+            --line: rgba(255,255,255,0.08);
+            --neon-1: #00d2ff;
+            --neon-2: #3a7bd5;
+            --neon-3: #9b51e0;
+            --shadow-neon: 0 0 20px rgba(58,123,213,0.35), 0 0 40px rgba(155,81,224,0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6; color: var(--text-primary);
+            background: var(--bg-grad); overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Header */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(15,12,41,0.55); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--line);
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; max-width: 1400px; margin: 0 auto; }
+        .logo {
+            font-size: 24px; font-weight: 600; text-decoration: none; letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #e8ebff, #9b51e0 60%, #00d2ff); -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-shadow: 0 0 8px rgba(155,81,224,0.25);
+        }
+        .nav-links { display: flex; list-style: none; gap: 40px; }
+        .nav-links a { color: var(--text-primary); text-decoration: none; font-weight: 400; font-size: 16px; transition: opacity 0.3s ease, text-shadow .3s ease; }
+        .nav-links a:hover { opacity: 0.7; text-shadow: 0 0 8px rgba(0,210,255,0.3); }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            padding: 120px 40px 80px; position: relative; background: var(--hero-grad);
+            overflow: hidden;
+        }
+        .hero::before, .hero::after{
+            content:""; position:absolute; inset:-20%;
+            background: radial-gradient(600px 300px at 80% 10%, rgba(0,210,255,0.25) 0%, rgba(0,0,0,0) 70%),
+                        radial-gradient(700px 350px at 20% 90%, rgba(155,81,224,0.22) 0%, rgba(0,0,0,0) 70%);
+            filter: blur(20px); pointer-events:none;
+            animation: floatGlow 12s ease-in-out infinite alternate;
+        }
+        .hero-content { max-width: 800px; margin: 0 auto; }
+        .hero-title { font-size: clamp(48px, 8vw, 96px); font-weight: 300; margin-bottom: 20px; letter-spacing: -2px; line-height: 0.9; color: #ffffff; text-shadow: 0 6px 40px rgba(58,123,213,0.35); }
+        .hero-subtitle { font-size: clamp(18px, 3vw, 28px); font-weight: 600; margin-bottom: 30px; color: var(--text-secondary); letter-spacing: -0.5px; }
+        .hero-description { font-size: 18px; color: var(--muted); margin-bottom: 60px; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+
+        .learn-more-btn {
+            display: inline-block; padding: 16px 32px;
+            background: linear-gradient(90deg, var(--neon-1), var(--neon-2), var(--neon-3));
+            background-size: 200% 100%;
+            color: #0c0f22; text-decoration: none; border-radius: 100px; font-weight: 600;
+            transition: transform 0.35s ease, box-shadow .35s ease, background-position .8s ease;
+            border: 1px solid rgba(255,255,255,0.15); box-shadow: var(--shadow-neon);
+        }
+        .learn-more-btn:hover { transform: translateY(-2px) scale(1.02); background-position: 100% 0; }
+
+        /* Product Cards */
+        .products-section { padding: 100px 40px; background: transparent; }
+        .products-grid {
+            max-width: 1400px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 100vh;
+            border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
+        }
+        .product-card {
+            position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 80px 60px; transition: transform 0.6s ease, box-shadow .6s ease;
+            color: var(--text-primary);
+        }
+        .product-card:nth-child(odd) { background: var(--card-grad-dark); }
+        .product-card:nth-child(even) { background: var(--card-grad-light); }
+        .product-card::after{
+            content:""; position:absolute; inset: -40%;
+            background: radial-gradient(500px 220px at 20% 20%, rgba(0,210,255,0.20), rgba(0,0,0,0) 70%),
+                        radial-gradient(500px 220px at 80% 80%, rgba(155,81,224,0.18), rgba(0,0,0,0) 70%);
+            filter: blur(25px); opacity: 0; transition: opacity .6s ease;
+            pointer-events: none;
+        }
+        .product-card:hover{ transform: translateY(-6px); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+        .product-card:hover::after{ opacity: 1; }
+
+        .product-title { font-size: 36px; font-weight: 300; margin-bottom: 20px; letter-spacing: -1px; }
+        .product-subtitle { font-size: 16px; margin-bottom: 30px; opacity: 0.85; font-weight: 400; color: var(--text-secondary); }
+        .product-description { font-size: 14px; opacity: 0.9; max-width: 360px; margin-bottom: 40px; line-height: 1.8; color: var(--muted); }
+        .product-link { color: #b7cdfa; text-decoration: none; border-bottom: 1px solid rgba(183,205,250,0.5); padding-bottom: 2px; transition: opacity 0.3s ease, text-shadow .3s ease; }
+        .product-link:hover { opacity: 0.9; text-shadow: 0 0 10px rgba(183,205,250,0.6); }
+
+        /* About Section */
+        .about-section { padding: 120px 40px; background: transparent; }
+        .about-content { max-width: 1000px; margin: 0 auto; text-align: center; }
+        .section-title { font-size: 48px; font-weight: 300; margin-bottom: 60px; letter-spacing: -1px; color: #ffffff; text-shadow: 0 8px 40px rgba(0,210,255,0.25); }
+        .about-text { font-size: 18px; color: var(--muted); line-height: 1.9; margin-bottom: 40px; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; margin-top: 40px; text-align: left; }
+        .feature-item {
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            border: 1px solid var(--line); border-radius: 16px; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+        }
+        .feature-title { font-size: 22px; font-weight: 600; margin-bottom: 12px; color: #eaf0ff; }
+        .feature-description { font-size: 16px; color: var(--muted); line-height: 1.7; }
+        .brand-list { padding-left: 18px; }
+
+        /* Business Section */
+        .business-section { padding: 120px 40px; background: var(--culture-grad); color: #fff; }
+        .business-content { max-width: 1000px; margin: 0 auto; text-align: center; }
+        .business-section .section-title { color: #fff; }
+        .business-section .about-text { color: #cbd4ff; }
+        .highlights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 60px; margin-top: 80px; }
+        .highlight-item { text-align: left; padding: 40px; background: rgba(255, 255, 255, 0.05); border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+        .highlight-title { font-size: 20px; font-weight: 600; margin-bottom: 20px; color: #fff; }
+        .highlight-description { font-size: 16px; color: #ccd6ff; line-height: 1.6; }
+        .highlight-list { margin: 0; padding-left: 18px; }
+        .highlight-list li { margin-bottom: 10px; }
+
+        /* Culture Section */
+        .culture-section { padding: 120px 40px; background: transparent; }
+        .culture-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; max-width: 1400px; margin: 0 auto; margin-top: 80px;
+            border: 1px solid var(--line); border-radius: 24px; overflow: hidden;
+        }
+        .culture-item { padding: 80px 60px; display: flex; flex-direction: column; justify-content: center; }
+        .culture-item:nth-child(odd) { background: linear-gradient(160deg, #0c1328 0%, #0a1f3a 60%, #0b1530 100%); color: var(--text-primary); }
+        .culture-item:nth-child(even) { background: linear-gradient(160deg, #0c0b1f 0%, #201c4e 60%, #13163a 100%); color: var(--text-primary); }
+        .culture-title { font-size: 28px; font-weight: 600; margin-bottom: 30px; color: #eaf0ff; }
+        .culture-description { font-size: 16px; line-height: 1.8; opacity: 0.9; color: #c9d6ff; }
+
+        /* Jobs Section */
+        .jobs-section { padding: 120px 40px; background: var(--jobs-grad); }
+        .jobs-content { max-width: 1200px; margin: 0 auto; }
+        .jobs-grid { display: grid; gap: 40px; margin-top: 80px; }
+        .job-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+            padding: 40px; border-radius: 20px; border: 1px solid var(--line); transition: all 0.35s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+        }
+        .job-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(0,0,0,0.45); }
+        .job-title { font-size: 22px; font-weight: 600; margin-bottom: 10px; color: #eaf0ff; }
+        .job-subtitle { font-size: 14px; color: #aab5ff; margin-bottom: 20px; }
+        .job-responsibility { font-size: 16px; color: #d0d7ff; margin-bottom: 15px; line-height: 1.8; }
+        .job-requirement { font-size: 16px; color: #aeb8ff; line-height: 1.8; }
+
+        /* Benefits */
+        .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 30px; margin-top: 60px; }
+        .benefit-item {
+            text-align: center; padding: 30px 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border-radius: 15px; border: 1px solid var(--line);
+        }
+        .benefit-title { font-size: 18px; font-weight: 600; margin-bottom: 10px; color: #eaf0ff; }
+        .benefit-description { font-size: 14px; color: #aeb8ff; }
+
+        /* Contact */
+        .contact-section { padding: 120px 40px; background: var(--contact-grad); color: #fff; text-align: center; position: relative; overflow: hidden; }
+        .contact-section::before{
+            content:""; position:absolute; inset:-30%;
+            background: radial-gradient(600px 260px at 30% 20%, rgba(0,210,255,0.22), rgba(0,0,0,0) 70%),
+                        radial-gradient(700px 300px at 70% 80%, rgba(155,81,224,0.20), rgba(0,0,0,0) 70%);
+            filter: blur(25px);
+        }
+        .contact-content { max-width: 800px; margin: 0 auto; position: relative; }
+        .contact-section .section-title { color: #fff; }
+        .contact-email {
+            font-size: 24px; color: #0c0f22; text-decoration: none; border-bottom: none; padding: 14px 24px; display: inline-block; margin-top: 40px;
+            border-radius: 999px; background: linear-gradient(90deg, var(--neon-1), var(--neon-2), var(--neon-3)); background-size: 200% 100%;
+            box-shadow: var(--shadow-neon); transition: transform .35s ease, background-position .8s ease;
+        }
+        .contact-email:hover { transform: translateY(-2px); background-position: 100% 0; }
+
+        /* Footer */
+        footer {
+            background: transparent; padding: 40px; text-align: center; color: #9aa7e6; font-size: 14px;
+            border-top: 1px solid var(--line);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { padding: 20px; }
+            .nav-links { display: none; }
+            .hero { padding: 100px 20px 60px; }
+            .products-grid { grid-template-columns: 1fr; }
+            .culture-grid { grid-template-columns: 1fr; }
+            .highlights-grid { grid-template-columns: 1fr; }
+            .product-card { padding: 60px 40px; }
+            .culture-item { padding: 60px 40px; }
+            .about-section, .business-section, .culture-section, .jobs-section, .contact-section { padding: 80px 20px; }
+        }
+
+        /* Animations */
+        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease, filter .8s ease; filter: drop-shadow(0 0 0 rgba(58,123,213,0)); }
+        .fade-in.visible { opacity: 1; transform: translateY(0); filter: drop-shadow(0 20px 30px rgba(58,123,213,0.2)); }
+
+        @keyframes floatGlow {
+            from { transform: translate3d(0,0,0) scale(1); }
+            to   { transform: translate3d(0,-20px,0) scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="#" class="logo">零界演化</a>
+            <ul class="nav-links">
+                <li><a href="#about">关于</a></li>
+                <!-- “品牌”模块此前已删除 -->
+                <li><a href="#business">业务</a></li>
+                <li><a href="#culture">文化</a></li>
+                <li><a href="#careers">招聘</a></li>
+                <li><a href="#contact">联系</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">在这里<br>超越边界</h1>
+            <h2 class="hero-subtitle">零界演化 · SingularityX Evolution</h2>
+            <p class="hero-description">
+                以区块链、智能合约与 Shapley Value 公平分配机制为基础的开放组织。<br>
+                构建 AI 原生涌现组织模型，打造“人—机—市场”三元智能博弈的自演化系统体。
+            </p>
+            <a href="#about" class="learn-more-btn">了解公司与技术</a>
+        </div>
+    </section>
+
+    <section class="products-section">
+        <div class="products-grid">
+            <div class="product-card">
+                <h3 class="product-title">AI原生组织</h3>
+                <p class="product-subtitle">自学习·自博弈·自演化</p>
+                <p class="product-description">
+                    构建“人—机—市场”三元智能博弈的自演化系统体，打造技术奇点时代的基础设施平台。
+                </p>
+                <a href="#about" class="product-link">详细了解</a>
+            </div>
+            <div class="product-card">
+                <h3 class="product-title">智能量化系统</h3>
+                <p class="product-subtitle">策略 × 资本 × 技术</p>
+                <p class="product-description">
+                    专注自演化人工智能系统与智能量化交易平台，构建“智能体 × 策略 × 资本”的融合生态。
+                </p>
+                <a href="#business" class="product-link">探索业务</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="about-section">
+        <div class="about-content fade-in">
+            <h2 class="section-title">关于我们</h2>
+            <p class="about-text">
+                零界演化科技有限公司（品牌名：SingularityX Evolution）诞生于杭州，并在香港与新加坡设有公司，构建覆盖中国与东南亚的国际化格局。
+                我们专注于“人工智能 × 金融科技 × 区块链”的交叉创新，正打造具备<strong>自生成 · 自博弈 · 自演化</strong>能力的原生人工智能交易系统，
+                引领全球金融与产业治理的智能化变革。
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-item fade-in">
+                    <h3 class="feature-title">品牌由来</h3>
+                    <div class="feature-description">
+                        <ul class="brand-list">
+                            <li><strong>Singularity</strong>：代表人工智能即将到来的技术奇点；</li>
+                            <li><strong>X</strong>：探索未知，突破边界；</li>
+                            <li><strong>Evolution</strong>：智能体的持续进化与演化。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="feature-item fade-in">
+                    <h3 class="feature-title">技术与成果</h3>
+                    <div class="feature-description">
+                        <ul class="brand-list">
+                            <li><strong>AlphaTrader-Evolve / Zero 系统</strong>：首批具备自演化特征的智能交易平台，已实现实盘应用；</li>
+                            <li><strong>应用落地</strong>：在金融衍生品、大宗商品、数字资产与 RWA 领域率先应用；</li>
+                            <li><strong>机制创新</strong>：通过区块链与 Shapley Value，探索价值衡量与分配的新模式。</li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- 迁出并删除：分布式智能协同 / Shapley Value 机制 / 涌现与演化 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- 业务 -->
+    <section id="business" class="business-section">
+        <div class="business-content fade-in">
+            <h2 class="section-title">业务介绍</h2>
+            <p class="about-text">
+                我们专注自演化人工智能系统与智能量化交易平台，打造“智能体 × 策略 × 资本”的融合生态，
+                提供从研究、策略到执行与风控的一体化能力，并在衍生品、大宗商品、数字资产与 RWA 等领域落地。
+                自主研发的 <strong>AlphaTrader-Evolve / Zero</strong> 已完成多场景实盘验证。
+            </p>
+
+            <div class="highlights-grid">
+                <div class="highlight-item fade-in">
+                    <h3 class="highlight-title">团队实力</h3>
+                    <ul class="highlight-list">
+                        <li>来自全球知名高校与科技企业的专家团队，兼具算法研发与金融实战经验</li>
+                        <li>依托 <strong>13 家产业关联企业</strong>，业务覆盖能源矿产、大宗商品贸易与咖啡全产业链</li>
+                        <li>形成<strong>实体产业 × 数字金融 × 智能系统</strong>的协同优势，支撑高频引擎、智能体博弈与量化风控等核心能力迭代</li>
+                    </ul>
+                </div>
+                <div class="highlight-item fade-in">
+                    <h3 class="highlight-title">机制与生态</h3>
+                    <ul class="highlight-list">
+                        <li>借助区块链与 Shapley Value，将价值创造与分配透明化、程序化，支撑开放协作的产业与金融基础设施</li>
+                        <li>链上确权与激励，让真实贡献被量化并公平回报，打破传统组织边界</li>
+                        <li>以可验证的贡献价值为依据分配收益，保障透明与高效激励</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 文化 -->
+    <section id="culture" class="culture-section">
+        <div class="about-content fade-in">
+            <h2 class="section-title">企业文化</h2>
+        </div>
+
+        <div class="culture-grid">
+            <div class="culture-item fade-in">
+                <h3 class="culture-title">价值观</h3>
+                <p class="culture-description">我们坚信效率不等于牺牲，智慧源于涌现秩序。通过分布式智能协同 + 区块链底座，确保每一份真实贡献都能被量化和公平激励。</p>
+            </div>
+            <div class="culture-item fade-in">
+                <h3 class="culture-title">使命</h3>
+                <p class="culture-description">构建一个能够自学习、自博弈、自演化的智能协同生态，推动技术与文明的共同演化。</p>
+            </div>
+            <div class="culture-item fade-in">
+                <h3 class="culture-title">愿景</h3>
+                <p class="culture-description">
+                    成为全球领先的 AI 原生金融与协作系统平台，为技术奇点时代提供可落地的基础设施与开放生态。
+                    我们相信，人工智能正迈向<strong>自演化智能时代</strong>；零界演化将以国际化布局为依托，推动<strong>智能体驱动</strong>的金融与产业变革，
+                    让每一份价值被精准衡量，让人类与 AI 在演化中共同迎接未来的奇点。
+                </p>
+            </div>
+            <div class="culture-item fade-in">
+                <h3 class="culture-title">协作机制</h3>
+                <p class="culture-description">打破传统组织边界，打造基于区块链的开放式协作生态。无论是否为公司正式成员，任何个体均可参与项目贡献，其工作成果将被链上确权。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 招聘 -->
+    <section id="careers" class="jobs-section">
+        <div class="jobs-content">
+            <div class="about-content fade-in">
+                <h2 class="section-title">人才招聘</h2>
+                <p class="about-text">我们欢迎志同道合的伙伴加入，与顶尖的 AI、量化交易系统和协同架构一同成长。</p>
+            </div>
+
+            <div class="jobs-grid">
+                <div class="job-card fade-in">
+                    <h3 class="job-title">大模型量化算法工程师</h3>
+                    <p class="job-subtitle">Large Model Quantitative Algorithm Engineer</p>
+                    <p class="job-responsibility"><strong>职责：</strong>大模型量化策略设计与算法开发，利用大模型、多模态技术和强化学习推进 AI 投资与 AIGC。</p>
+                    <p class="job-requirement"><strong>要求：</strong>熟悉大模型原理与应用，具备量化算法开发经验。</p>
+                </div>
+
+                <div class="job-card fade-in">
+                    <h3 class="job-title">大模型金融数据研究员</h3>
+                    <p class="job-subtitle">Financial Data Researcher (Large Models)</p>
+                    <p class="job-responsibility"><strong>职责：</strong>利用大模型及相关工具，搭建金融时间序列数据库方案及智能 workflow / agent。</p>
+                    <p class="job-requirement"><strong>要求：</strong>掌握大模型与数据建模方法，具备金融数据分析经验。</p>
+                </div>
+
+                <div class="job-card fade-in">
+                    <h3 class="job-title">RL金融量化算法工程师</h3>
+                    <p class="job-subtitle">RL Quantitative Algorithm Engineer</p>
+                    <p class="job-responsibility"><strong>职责：</strong>持续优化开源强化学习量化模型，根据实际目标进行方案迭代。</p>
+                    <p class="job-requirement"><strong>要求：</strong>熟悉 RL 方法，能将算法应用于金融量化策略优化。</p>
+                </div>
+
+                <div class="job-card fade-in">
+                    <h3 class="job-title">（实习）Agent RL算法研究员（LLM）</h3>
+                    <p class="job-subtitle">Research Intern (Agent RL & LLM)</p>
+                    <p class="job-responsibility"><strong>职责：</strong>开发融合文本、语音、图像多模态的智能体，研究智能体高效协作机制。</p>
+                    <p class="job-requirement"><strong>要求：</strong>具备科研能力，对多模态与 RL 技术有浓厚兴趣。</p>
+                </div>
+            </div>
+
+            <div class="about-content fade-in" style="margin-top: 80px;">
+                <h3 class="section-title" style="font-size: 36px;">福利待遇</h3>
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">薪资待遇</h4>
+                        <p class="benefit-description">极具竞争力的年薪</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">住宿保障</h4>
+                        <p class="benefit-description">步行10分钟，独立空间</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">保险福利</h4>
+                        <p class="benefit-description">六险一金（含商业险）</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">工作时间</h4>
+                        <p class="benefit-description">周末双休，弹性工作制</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">生活补贴</h4>
+                        <p class="benefit-description">交通、餐饮、电话补贴</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">健康关怀</h4>
+                        <p class="benefit-description">定期体检、国内外旅游</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">发展机会</h4>
+                        <p class="benefit-description">海外深造机会</p>
+                    </div>
+                    <div class="benefit-item">
+                        <h4 class="benefit-title">活动福利</h4>
+                        <p class="benefit-description">丰富活动及节日福利</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系 -->
+    <section id="contact" class="contact-section">
+        <div class="contact-content fade-in">
+            <h2 class="section-title">联系我们</h2>
+            <p class="about-text">加入我们，共同探索人工智能与区块链的无限可能</p>
+            <a href="mailto:join@singularityx.tech" class="contact-email">join@singularityx.tech</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 零界演化 (SingularityX Evolution). All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Fade in animations
+        const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, observerOptions);
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Header background on scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            header.style.background = window.scrollY > 100 ? 'rgba(15,12,41,0.72)' : 'rgba(15,12,41,0.55)';
+        });
+    </script>
+
+    <!-- （引用原文件用于变更依据，不影响展示） -->
+    <!-- :contentReference[oaicite:0]{index=0} -->
+</body>
+</html>
